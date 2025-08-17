@@ -22,7 +22,14 @@ const ReportPage: React.FC = () => {
         }
       });
 
-      
+      if (!response.ok) {
+        throw new Error(`Error ${response.status}: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      console.log("Report data:", data);
+
+      alert(`Отчёт для ${data.user}:\n\n${JSON.stringify(data.report, null, 2)}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
@@ -49,7 +56,7 @@ const ReportPage: React.FC = () => {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100">
-      <div className="p-8 bg-white rounded-lg shadow-md">
+      <div className="p-8 bg-white rounded-lg shadow-md space-y-4">
         <h1 className="text-2xl font-bold mb-6">Usage Reports</h1>
         
         <button
@@ -60,6 +67,13 @@ const ReportPage: React.FC = () => {
           }`}
         >
           {loading ? 'Generating Report...' : 'Download Report'}
+        </button>
+
+        <button
+          onClick={() => keycloak.logout()}
+          className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600"
+        >
+          Logout
         </button>
 
         {error && (
